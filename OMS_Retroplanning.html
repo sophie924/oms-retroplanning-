@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMS & Co — Retroplanning</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:#1a1a1a;background:#f8f8f6}
+:root{
+  --bg1:#ffffff;--bg2:#f4f4f1;--bg3:#f8f8f6;
+  --text1:#1a1a1a;--text2:#6b6b68;--text3:#9b9b97;
+  --border1:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.2);
+  --green:#0F6E56;--green-light:#E1F5EE;--green-dark:#085041;
+  --amber:#EF9F27;--amber-light:#FAEEDA;
+  --purple:#7F77DD;--purple-light:#EEEDFE;
+  --radius-md:8px;--radius-lg:12px;
+}
+.app{max-width:780px;margin:0 auto;padding:1.5rem 1rem}
+h1{font-size:18px;font-weight:600;color:var(--text1);margin-bottom:4px}
+.subtitle{font-size:12px;color:var(--text2);margin-bottom:1.5rem}
+.nav{display:flex;gap:4px;margin-bottom:1.5rem;flex-wrap:wrap;background:var(--bg2);padding:4px;border-radius:var(--radius-lg)}
+.nav-btn{padding:6px 14px;border:none;border-radius:var(--radius-md);background:transparent;cursor:pointer;font-size:13px;color:var(--text2);transition:all .15s}
+.nav-btn.active{background:var(--bg1);color:var(--text1);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.nav-btn:hover:not(.active){background:rgba(0,0,0,0.04)}
+.view{display:none}.view.active{display:block}
+.section-title{font-size:16px;font-weight:500;margin-bottom:1rem}
+.card{background:var(--bg1);border:0.5px solid var(--border1);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1rem}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1.5rem}
+.metric{background:var(--bg2);border-radius:var(--radius-md);padding:.75rem 1rem}
+.metric-label{font-size:12px;color:var(--text2);margin-bottom:4px}
+.metric-value{font-size:22px;font-weight:600}
+.event-list{display:flex;flex-direction:column;gap:8px}
+.event-card{background:var(--bg1);border:0.5px solid var(--border1);border-radius:var(--radius-lg);padding:.875rem 1.25rem;cursor:pointer;transition:border-color .15s}
+.event-card:hover{border-color:var(--border2);background:var(--bg2)}
+.event-header{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.event-name{font-weight:500;font-size:14px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.badge-amb{background:#E1F5EE;color:#085041}
+.badge-des{background:#EEEDFE;color:#3C3489}
+.badge-mad{background:#FAECE7;color:#712B13}
+.badge-bcn{background:#FAEEDA;color:#633806}
+.badge-ok{background:#d4f5e7;color:#0a5c3a}
+.badge-prog{background:#fef3d0;color:#7a4f00}
+.badge-plan{background:var(--bg2);color:var(--text2)}
+.progress-bar-wrap{background:var(--bg2);border-radius:4px;height:5px;margin-top:8px}
+.progress-bar{height:5px;border-radius:4px;background:var(--green)}
+.progress-bar.warn{background:var(--amber)}
+.event-meta{font-size:12px;color:var(--text2);margin-top:4px}
+.btn{padding:7px 14px;border:0.5px solid var(--border2);border-radius:var(--radius-md);background:transparent;cursor:pointer;font-size:13px;color:var(--text1);transition:all .15s}
+.btn:hover{background:var(--bg2)}
+.btn-primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-primary:hover{background:var(--green-dark)}
+.btn-danger{color:#c0392b;border-color:#e8b4b4}
+.btn-danger:hover{background:#fdf0f0}
+.btn-sm{padding:4px 10px;font-size:12px}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1rem;align-items:flex-end}
+.form-group{display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px}
+.form-group label{font-size:12px;color:var(--text2)}
+select,input[type=text],input[type=date],input[type=number]{padding:8px 10px;border:0.5px solid var(--border2);border-radius:var(--radius-md);background:var(--bg1);color:var(--text1);font-size:13px;width:100%;outline:none;transition:border-color .15s}
+select:focus,input:focus{border-color:var(--green)}
+.back-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);cursor:pointer;margin-bottom:1rem;border:none;background:none;padding:0}
+.back-btn:hover{color:var(--text1)}
+.inline-flex{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
+.note-input{width:100%;padding:8px 10px;border:0.5px solid var(--border2);border-radius:var(--radius-md);background:var(--bg1);color:var(--text1);font-size:13px;resize:vertical;min-height:60px;font-family:inherit;outline:none}
+.sync-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg2);border-radius:var(--radius-md);margin-bottom:1rem;font-size:12px;color:var(--text2)}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#ccc;flex-shrink:0}
+.sync-dot.ok{background:#1D9E75}.sync-dot.busy{background:var(--amber)}.sync-dot.err{background:#e74c3c}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.5rem}
+.kpi-card{background:var(--bg2);border-radius:var(--radius-md);padding:1rem}
+.kpi-label{font-size:11px;color:var(--text2);margin-bottom:2px}
+.kpi-big{font-size:26px;font-weight:600}
+.kpi-sub{font-size:11px;color:var(--text2);margin-top:2px}
+.kpi-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.kpi-bar-label{font-size:12px;width:90px;flex-shrink:0;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi-bar-outer{flex:1;background:var(--bg2);border-radius:4px;height:8px}
+.kpi-bar-inner{height:8px;border-radius:4px;background:var(--green)}
+.kpi-bar-pct{font-size:12px;font-weight:500;width:32px;text-align:right}
+.circle-btn{width:18px;height:18px;border-radius:50%;border:1.5px solid #ccc;background:transparent;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;padding:0}
+.circle-btn:hover{border-color:var(--green)}
+.circle-btn.done-task{background:var(--green);border-color:var(--green)}
+.circle-btn.done-rappel{background:var(--amber);border-color:var(--amber)}
+.circle-btn.done-decision{background:var(--purple);border-color:var(--purple)}
+.circle-btn i{font-size:10px;color:white;display:none}
+.circle-btn.done-task i,.circle-btn.done-rappel i,.circle-btn.done-decision i{display:block}
+.task-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--border1)}
+.task-row:last-child{border-bottom:none}
+.task-label{flex:1;font-size:13px;line-height:1.5}
+.task-label.done{text-decoration:line-through;color:var(--text3)}
+.task-owner{font-size:11px;color:var(--text2);background:var(--bg2);padding:2px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.task-date{font-size:11px;color:var(--text2);white-space:nowrap;flex-shrink:0}
+.task-date.overdue{color:#e74c3c}
+.phase-label{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;padding:6px 0 4px;border-bottom:0.5px solid var(--border1);margin-bottom:4px}
+.decision-field{margin-top:5px;margin-left:28px}
+.decision-input{width:100%;padding:5px 8px;font-size:12px;border:0.5px solid var(--border2);border-radius:var(--radius-md);background:var(--bg1);color:var(--text1);font-family:inherit;outline:none}
+.decision-input.filled{border-color:var(--green)}
+.link-btn{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--green);border:0.5px solid var(--green);border-radius:20px;padding:2px 8px;cursor:pointer;background:transparent;white-space:nowrap;flex-shrink:0}
+.link-btn:hover{background:var(--green-light)}
+.auto-tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--purple);background:var(--purple-light);padding:2px 7px;border-radius:20px;flex-shrink:0;white-space:nowrap}
+.tpl-phase{margin-bottom:1rem}
+.tpl-phase-header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:7px 0;border-bottom:0.5px solid var(--border1);margin-bottom:4px;user-select:none}
+.tpl-phase-title{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.tpl-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--border1)}
+.tpl-item:last-child{border-bottom:none}
+.tpl-item-text{flex:1;font-size:13px;line-height:1.4}
+.tpl-pill{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--bg2);color:var(--text2);white-space:nowrap;flex-shrink:0;cursor:pointer;border:0.5px solid transparent}
+.tpl-pill:hover{border-color:var(--border2)}
+.kind-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.kind-dot.task{background:var(--green)}.kind-dot.rappel{background:var(--amber)}.kind-dot.decision{background:var(--purple)}.kind-dot.auto{background:var(--purple)}
+.geo-tag{font-size:10px;color:var(--text2);background:var(--bg2);padding:1px 6px;border-radius:20px;flex-shrink:0}
+.tpl-expanded{padding:8px 12px;background:var(--bg2);border-radius:var(--radius-md);margin:2px 0 4px}
+.tpl-j-input{width:52px;padding:3px 6px;font-size:12px;border:0.5px solid var(--border2);border-radius:var(--radius-md);background:var(--bg1);color:var(--text1);text-align:center}
+.tpl-date-input{padding:3px 6px;font-size:12px;border:0.5px solid var(--border2);border-radius:var(--radius-md);background:var(--bg1);color:var(--text1)}
+.tab-row{display:flex;gap:4px;margin-bottom:1rem;flex-wrap:wrap}
+.tab{padding:5px 12px;border-radius:20px;font-size:12px;cursor:pointer;border:0.5px solid transparent;color:var(--text2);background:transparent}
+.tab.active{background:var(--bg2);border-color:var(--border2);color:var(--text1);font-weight:500}
+.legend-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:.75rem}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.info-box{background:var(--bg2);border-radius:var(--radius-md);padding:.875rem 1rem;font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:1rem}
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:11px;font-weight:600;flex-shrink:0;margin-right:6px}
+.code-block{background:#1e1e1e;color:#d4d4d4;border-radius:var(--radius-md);padding:1rem;font-family:'Courier New',monospace;font-size:11px;line-height:1.7;overflow-x:auto;white-space:pre;margin-top:.5rem}
+.guide-step{display:flex;gap:14px;margin-bottom:1.25rem;align-items:flex-start}
+.guide-num{width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.guide-body h4{font-size:13px;font-weight:600;margin-bottom:3px}
+.guide-body p{font-size:12px;color:var(--text2);line-height:1.6}
+.empty-state{text-align:center;padding:2.5rem 1rem;color:var(--text2);font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>OMS & Co — Retroplanning</h1>
+  <p class="subtitle">Gestion des événements Ambassador et Petit-déjeuner</p>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="showView('dashboard')"><i class="ti ti-home"></i> Tableau de bord</button>
+    <button class="nav-btn" onclick="showView('events')"><i class="ti ti-calendar"></i> Événements</button>
+    <button class="nav-btn" onclick="showView('templates')"><i class="ti ti-file"></i> Modèles</button>
+    <button class="nav-btn" onclick="showView('kpis')"><i class="ti ti-chart-bar"></i> KPIs</button>
+    <button class="nav-btn" onclick="showView('guide')"><i class="ti ti-help"></i> Guide</button>
+    <button class="nav-btn" onclick="showView('settings')"><i class="ti ti-settings"></i> Configuration</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="view-dashboard" class="view active">
+    <div class="sync-bar"><span class="sync-dot" id="sd1"></span><span id="sm1">Non connecté</span><span style="flex:1"></span><button class="btn btn-sm" onclick="syncAll()" style="font-size:11px;padding:3px 8px"><i class="ti ti-refresh"></i> Sync</button></div>
+    <div class="metric-grid" id="dashMetrics"></div>
+    <div class="section-title">Prochains événements</div>
+    <div class="event-list" id="dashEvents"></div>
+  </div>
+
+  <!-- ÉVÉNEMENTS -->
+  <div id="view-events" class="view">
+    <div id="eventsListView">
+      <div class="sync-bar"><span class="sync-dot" id="sd2"></span><span id="sm2">Non connecté</span><span style="flex:1"></span><button class="btn btn-sm" onclick="syncAll()"><i class="ti ti-refresh"></i></button></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+        <span class="section-title" style="margin-bottom:0">Tous les événements</span>
+        <button class="btn btn-primary" onclick="showCreateForm()"><i class="ti ti-plus"></i> Nouvel événement</button>
+      </div>
+      <div class="event-list" id="allEventsList"></div>
+    </div>
+    <div id="createEventView" style="display:none">
+      <button class="back-btn" onclick="showEventsList()"><i class="ti ti-arrow-left"></i> Retour</button>
+      <div class="card">
+        <div class="section-title">Nouvel événement</div>
+        <div class="form-row">
+          <div class="form-group"><label>Nom</label><input type="text" id="newEventName" placeholder="ex. Ambassador juin 2025"></div>
+          <div class="form-group" style="max-width:160px"><label>Type</label><select id="newEventType" onchange="toggleCityField()"><option value="ambassador">Ambassador</option><option value="desayuno">Petit-déjeuner</option></select></div>
+        </div>
+        <div class="form-row" id="cityFieldRow">
+          <div class="form-group" style="max-width:150px"><label>Ville</label><select id="newEventCity"><option value="madrid">Madrid</option><option value="barcelona">Barcelona</option></select></div>
+          <div class="form-group" style="max-width:170px"><label>Date</label><input type="date" id="newEventDate"></div>
+          <div class="form-group"><label>Responsable</label><input type="text" id="newEventOwner" placeholder="Nom du partenaire"></div>
+        </div>
+        <div class="form-row" id="noCityFieldRow" style="display:none">
+          <div class="form-group" style="max-width:170px"><label>Date</label><input type="date" id="newEventDate2"></div>
+          <div class="form-group"><label>Responsable</label><input type="text" id="newEventOwner2" placeholder="Nom du partenaire"></div>
+        </div>
+        <button class="btn btn-primary" onclick="createEvent()"><i class="ti ti-plus"></i> Créer</button>
+      </div>
+    </div>
+    <div id="eventDetailView" style="display:none"></div>
+  </div>
+
+  <!-- MODÈLES -->
+  <div id="view-templates" class="view">
+    <div class="tab-row">
+      <button class="tab active" onclick="switchTplTab(this,'tpl-amb')">Ambassador</button>
+      <button class="tab" onclick="switchTplTab(this,'tpl-des')">Petit-déjeuner</button>
+    </div>
+    <div id="tpl-amb">
+      <div class="legend-row">
+        <div class="legend-item"><span class="kind-dot task"></span> Tâche</div>
+        <div class="legend-item"><span class="kind-dot rappel"></span> Rappel</div>
+        <div class="legend-item"><span class="kind-dot decision"></span> Décision</div>
+        <div class="legend-item"><span class="auto-tag"><i class="ti ti-bolt" style="font-size:9px"></i> Auto</span> Automatique</div>
+      </div>
+      <div id="tpl-amb-content"></div>
+    </div>
+    <div id="tpl-des" style="display:none">
+      <div class="legend-row">
+        <div class="legend-item"><span class="kind-dot task"></span> Tâche</div>
+        <div class="legend-item"><span class="kind-dot rappel"></span> Rappel</div>
+        <div class="legend-item"><span class="kind-dot decision"></span> Décision</div>
+      </div>
+      <div style="margin-bottom:.75rem">
+        <button class="tab active" id="tplDesMad" onclick="switchTplCity('madrid',this)">Madrid</button>
+        <button class="tab" id="tplDesBcn" onclick="switchTplCity('barcelona',this)">Barcelona</button>
+      </div>
+      <div id="tpl-des-content"></div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div id="view-kpis" class="view">
+    <div class="section-title">Indicateurs de performance</div>
+    <div class="info-box">Les inscrits et présents sont alimentés automatiquement via Google Forms + Apps Script. Les contrats Ambassador sont enregistrés via le bouton "+ Enregistrer" dans chaque fiche événement.</div>
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <div class="card"><div style="font-weight:500;font-size:14px;margin-bottom:1rem">Taux de présence par événement</div><div id="kpiAttendance"></div></div>
+    <div class="card" style="margin-top:1rem"><div style="font-weight:500;font-size:14px;margin-bottom:1rem">Conversion post-événement (contrats Ambassador)</div><div id="kpiConversion"></div></div>
+  </div>
+
+  <!-- GUIDE -->
+  <div id="view-guide" class="view">
+    <div class="section-title">Guide d'utilisation</div>
+    <div class="card">
+      <div style="font-weight:500;font-size:14px;margin-bottom:1.25rem">Comment utiliser cette interface ?</div>
+      <div class="guide-step"><div class="guide-num">1</div><div class="guide-body"><h4>Créer un événement</h4><p>Événements → Nouvel événement. Choisissez le type, la ville si c'est un Petit-déjeuner, et la date. La checklist complète est générée automatiquement.</p></div></div>
+      <div class="guide-step"><div class="guide-num">2</div><div class="guide-body"><h4>Checklist interactive</h4><p>Cliquez sur le cercle devant chaque élément pour le valider — il se remplit (vert = tâche, orange = rappel, violet = décision). Les décisions ont un champ texte pour noter la résolution.</p></div></div>
+      <div class="guide-step"><div class="guide-num">3</div><div class="guide-body"><h4>Enregistrer un contrat Ambassador</h4><p>Le bouton "+ Enregistrer" dans la fiche événement ajoute un contrat et met à jour les KPIs automatiquement dans la Google Sheet.</p></div></div>
+      <div class="guide-step"><div class="guide-num">4</div><div class="guide-body"><h4>Données automatiques</h4><p>Les éléments <span class="auto-tag" style="font-size:10px"><i class="ti ti-bolt" style="font-size:9px"></i> Auto</span> sont alimentés par Google Forms à chaque inscription.</p></div></div>
+      <div class="guide-step"><div class="guide-num">5</div><div class="guide-body"><h4>Synchronisation</h4><p>Toutes les modifications sont sauvegardées dans la Google Sheet partagée. Cliquez "Sync" pour récupérer les mises à jour de l'équipe.</p></div></div>
+      <div class="guide-step"><div class="guide-num">6</div><div class="guide-body"><h4>Google Calendar</h4><p>Une fois configuré, les événements du Calendar OMS apparaissent ici automatiquement. Allez dans Configuration → Google Calendar → Tester.</p></div></div>
+    </div>
+  </div>
+
+  <!-- CONFIGURATION -->
+  <div id="view-settings" class="view">
+    <div class="section-title">Configuration & synchronisation</div>
+    <div class="card">
+      <div style="font-weight:500;font-size:14px;margin-bottom:.75rem"><i class="ti ti-table"></i> Google Sheets</div>
+      <div class="info-box">Collez ici l'URL générée après le déploiement Apps Script.</div>
+      <div class="form-group" style="margin-bottom:.75rem"><label>URL du Web App Apps Script</label><input type="text" id="sheetsUrl" placeholder="https://script.google.com/macros/s/…/exec" oninput="saveSettings()"></div>
+      <div class="form-group" style="margin-bottom:1rem"><label>URL directe Google Sheet (pour liens contrats)</label><input type="text" id="sheetDirectUrl" placeholder="https://docs.google.com/spreadsheets/d/…" oninput="saveSettings()"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:.75rem">
+        <button class="btn btn-primary" onclick="testSheetsConnection()"><i class="ti ti-plug"></i> Tester</button>
+        <button class="btn" onclick="clearConnection()"><i class="ti ti-x"></i> Effacer</button>
+      </div>
+      <div id="connectionStatus" style="font-size:12px;color:var(--text2)"></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:500;font-size:14px;margin-bottom:.75rem"><i class="ti ti-brand-google"></i> Google Calendar</div>
+      <div class="info-box">Nom exact du calendrier dans Google Calendar.</div>
+      <div class="form-group" style="margin-bottom:1rem"><label>Nom du calendrier</label><input type="text" id="calName" placeholder="ex. OMS & Co — Événements" oninput="saveSettings()"></div>
+      <div style="display:flex;gap:8px;margin-bottom:.75rem">
+        <button class="btn btn-primary" onclick="testCalConnection()"><i class="ti ti-plug"></i> Tester</button>
+      </div>
+      <div id="calStatus" style="font-size:12px;color:var(--text2)"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SK='oma_v8';
+const TEMPLATES={
+  ambassador:{phases:[
+    {label:'Lancement',items:[
+      {id:'a1',kind:'task',text:'Fixer la date de l\'événement Teams',owner:'Partenaire',geo:null,days:-21},
+      {id:'a2',kind:'decision',text:'Définir la cible des invités',note:'Tout le pool ou nouveaux depuis une date ?',geo:null,days:-21},
+      {id:'a3',kind:'task',text:'Mettre à jour la liste des indépendants Ambassador — partager avec l\'équipe RH',owner:'Partenaire',geo:null,days:-18},
+      {id:'a4',kind:'task',text:'Rédiger le texte de l\'invitation (s\'appuyer sur les modèles précédents)',owner:'Partenaire',geo:null,days:-16},
+      {id:'a5',kind:'task',text:'Créer le formulaire d\'inscription',owner:'Hermine',geo:null,days:-15},
+    ]},
+    {label:'Communication pré-événement',items:[
+      {id:'a6',kind:'task',text:'Envoyer le Save the Date',owner:'Hermine',geo:null,days:-14},
+      {id:'a7',kind:'task',text:'Envoyer l\'invitation officielle avec lien formulaire',owner:'Hermine',geo:null,days:-10},
+      {id:'a8',kind:'rappel',text:'Vérifier le nombre d\'inscrits — alerter si trop faible',geo:null,days:-7},
+      {id:'a9',kind:'task',text:'Envoyer le rappel (J-2 / J-3)',owner:'Hermine',geo:null,days:-3},
+      {id:'a10',kind:'task',text:'Envoyer le lien Teams aux inscrits',owner:'Hermine',geo:null,days:-1},
+    ]},
+    {label:'Jour de l\'événement',items:[
+      {id:'a11',kind:'auto',text:'Nombre d\'invités',geo:null,days:0},
+      {id:'a12',kind:'auto',text:'Nombre de personnes confirmées',geo:null,days:0},
+      {id:'a13',kind:'auto',text:'Participants réellement présents',geo:null,days:0},
+      {id:'a14',kind:'auto',text:'Personnes ayant prévenu de leur absence',geo:null,days:0},
+      {id:'a15',kind:'auto',text:'Personnes ayant demandé le lien en ligne',geo:null,days:0},
+      {id:'a16',kind:'task',text:'Enregistrer les demandes de contrat Ambassador',owner:'Partenaire',geo:null,days:0,isContrat:true},
+    ]},
+    {label:'Post-événement',items:[
+      {id:'a17',kind:'task',text:'Envoyer le lien de l\'enregistrement aux absents',owner:'Hermine',geo:null,days:2},
+      {id:'a18',kind:'task',text:'Enregistrer les demandes de contrat Ambassador post-événement',owner:'Partenaire',geo:null,days:3,isContrat:true},
+      {id:'a19',kind:'task',text:'Envoyer le questionnaire de satisfaction',owner:'Hermine',geo:null,days:3},
+      {id:'a20',kind:'task',text:'Publier le post LinkedIn + liker/commenter tous ensemble à un moment stratégique',owner:'Équipe',geo:null,days:3},
+      {id:'a21',kind:'rappel',text:'Coordonner le moment pour liker/commenter ensemble',geo:null,days:3},
+      {id:'a22',kind:'task',text:'Vérifier que les KPIs sont bien synchronisés dans la Google Sheet',owner:'Partenaire',geo:null,days:5},
+    ]}
+  ]},
+  desayuno:{phases:[
+    {label:'Communication & invitations',items:[
+      {id:'d0',kind:'task',text:'Décider de la date de l\'événement',owner:'Partenaire',geo:null,days:-30},
+      {id:'d1',kind:'task',text:'Rédiger le texte de l\'invitation (modèles précédents + changer la date)',owner:'Partenaire',geo:null,days:-16},
+      {id:'d2',kind:'task',text:'Créer le formulaire d\'inscription',owner:'Hermine',geo:null,days:-15},
+      {id:'d3',kind:'task',text:'Envoyer le Save the Date',owner:'Hermine',geo:null,days:-14},
+      {id:'d4',kind:'task',text:'Envoyer l\'invitation officielle avec lieu confirmé',owner:'Hermine',geo:null,days:-10},
+      {id:'d5',kind:'task',text:'Envoyer le rappel (J-2 / J-3) avec détails logistiques',owner:'Hermine',geo:null,days:-3},
+    ]},
+    {label:'Lieu',items:[
+      {id:'d6',kind:'task',text:'Confirmer la disponibilité et réserver la salle (CCI)',owner:'Ignacio',geo:'madrid',days:-28},
+      {id:'d7',kind:'task',text:'Confirmer le lieu et réserver',owner:'David',geo:'barcelona',days:-28},
+      {id:'d8',kind:'task',text:'Demander un devis catering si non inclus',owner:'Partenaire',geo:null,days:-25},
+      {id:'d9',kind:'task',text:'Confirmer catering : lait, eau, infusions — envoyer paiement et facture',owner:'Partenaire',geo:null,days:-20},
+    ]},
+    {label:'Badges',items:[
+      {id:'d10',kind:'task',text:'Trouver une imprimerie et confirmer le prestataire',owner:'Partenaire',geo:null,days:-14},
+      {id:'d11',kind:'task',text:'Coordonner impression des badges',owner:'Partenaire',geo:'madrid',days:-10},
+      {id:'d12',kind:'task',text:'Coordonner impression des badges',owner:'David / Laure',geo:'barcelona',days:-10},
+      {id:'d13',kind:'decision',text:'Gérer les frais de badges',note:'Madrid : Paloma/Ignacio ou OMS couvre ? Barcelona : David/Laure ?',geo:null,days:-14},
+      {id:'d14',kind:'task',text:'Aller récupérer les badges / s\'assurer qu\'ils arrivent à temps',owner:'Partenaire',geo:null,days:-3},
+    ]},
+    {label:'Supports',items:[
+      {id:'d15',kind:'task',text:'Vérifier et mettre à jour la présentation PowerPoint',owner:'Partenaire',geo:null,days:-14},
+      {id:'d16',kind:'task',text:'Répartir les slides entre intervenants',owner:'Équipe',geo:null,days:-10},
+      {id:'d17',kind:'rappel',text:'Respecter le timing : 45 min présentation + questions',geo:null,days:-10},
+      {id:'d18',kind:'decision',text:'Qui est responsable des photos le jour J ?',note:'Photo équipe + photos avec les indépendants',geo:null,days:-10},
+    ]},
+    {label:'Jour de l\'événement',items:[
+      {id:'d19',kind:'task',text:'Check-in avec le coordinateur local',owner:'Partenaire',geo:null,days:0},
+      {id:'d20',kind:'task',text:'Prendre les photos',owner:'Partenaire',geo:null,days:0},
+    ]},
+    {label:'Post-événement',items:[
+      {id:'d21',kind:'task',text:'Publier le post LinkedIn + liker/commenter tous ensemble à un moment stratégique',owner:'Équipe',geo:null,days:1},
+      {id:'d22',kind:'rappel',text:'Coordonner le moment pour liker/commenter ensemble',geo:null,days:1},
+      {id:'d23',kind:'task',text:'Envoyer le mail de remerciement avec photos + lien du post LinkedIn',owner:'Hermine',geo:null,days:1},
+      {id:'d24',kind:'task',text:'Envoyer les photos aux participants + questionnaire de satisfaction (optionnel)',owner:'Hermine',geo:null,days:2},
+      {id:'d25',kind:'task',text:'Vérifier que les KPIs sont bien synchronisés dans la Google Sheet',owner:'Partenaire',geo:null,days:3},
+    ]}
+  ]}
+};
+
+let db={events:[],tplOverrides:{}};
+let cfg={sheetsUrl:'',sheetDirectUrl:'',calName:''};
+let tplDesCity='madrid';
+let tplExp={};
+let syncStatus='idle';
+
+function load(){
+  try{const r=localStorage.getItem(SK);if(r)db=JSON.parse(r);}catch(e){}
+  try{const s=localStorage.getItem(SK+'_cfg');if(s)cfg=JSON.parse(s);}catch(e){}
+  if(!db.tplOverrides)db.tplOverrides={};
+  if(cfg.sheetsUrl)document.getElementById('sheetsUrl').value=cfg.sheetsUrl;
+  if(cfg.sheetDirectUrl)document.getElementById('sheetDirectUrl').value=cfg.sheetDirectUrl;
+  if(cfg.calName)document.getElementById('calName').value=cfg.calName;
+}
+function persist(){try{localStorage.setItem(SK,JSON.stringify(db));}catch(e){}}
+function saveDB(){persist();if(cfg.sheetsUrl)syncToSheets();}
+function saveSettings(){
+  cfg.sheetsUrl=document.getElementById('sheetsUrl').value.trim();
+  cfg.sheetDirectUrl=document.getElementById('sheetDirectUrl').value.trim();
+  cfg.calName=document.getElementById('calName').value.trim();
+  try{localStorage.setItem(SK+'_cfg',JSON.stringify(cfg));}catch(e){}
+}
+function setSync(s){
+  syncStatus=s;
+  const cls={ok:'ok',busy:'busy',err:'err'}[s]||'';
+  ['sd1','sd2'].forEach(id=>{const el=document.getElementById(id);if(el){el.className='sync-dot';if(cls)el.classList.add(cls);}});
+  const msgs={idle:'Non connecté — configurez dans l\'onglet Configuration',ok:'Synchronisé · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),busy:'Synchronisation...',err:'Erreur — vérifiez la configuration'};
+  ['sm1','sm2'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=msgs[s]||msgs.idle;});
+}
+async function testSheetsConnection(){
+  const url=document.getElementById('sheetsUrl').value.trim();
+  if(!url){document.getElementById('connectionStatus').textContent='⚠ Saisissez une URL.';return;}
+  cfg.sheetsUrl=url;saveSettings();
+  document.getElementById('connectionStatus').textContent='Test en cours...';
+  try{
+    const r=await fetch(url+'?action=ping');const d=await r.json();
+    if(d.status==='connected'){
+      setSync('ok');
+      document.getElementById('connectionStatus').style.color='#0F6E56';
+      document.getElementById('connectionStatus').textContent='✓ Connexion réussie !';
+      await syncFromSheets();
+    }else throw 0;
+  }catch(e){
+    document.getElementById('connectionStatus').style.color='#e74c3c';
+    document.getElementById('connectionStatus').textContent='✗ Impossible. Vérifiez l\'URL et accès "Tout le monde".';
+    setSync('err');
+  }
+}
+async function testCalConnection(){
+  const url=cfg.sheetsUrl;
+  document.getElementById('calStatus').textContent='Test en cours...';
+  if(!url){document.getElementById('calStatus').textContent='⚠ Configurez d\'abord Google Sheets.';return;}
+  try{
+    const r=await fetch(url+'?action=getCalendar');const d=await r.json();
+    if(Array.isArray(d)){
+      document.getElementById('calStatus').style.color='#0F6E56';
+      document.getElementById('calStatus').textContent='✓ '+d.length+' événement(s) trouvé(s) dans les 6 prochains mois.';
+      mergeCalendarEvents(d);
+    }else throw 0;
+  }catch(e){
+    document.getElementById('calStatus').style.color='#e74c3c';
+    document.getElementById('calStatus').textContent='✗ Vérifiez le nom du calendrier dans le script.';
+  }
+}
+function mergeCalendarEvents(cal){
+  cal.forEach(ce=>{
+    if(db.events.find(e=>e.calId===ce.calId||e.name===ce.name))return;
+    const type=ce.name.toLowerCase().includes('ambassador')?'ambassador':'desayuno';
+    const city=ce.name.toLowerCase().includes('barcelona')?'barcelona':'madrid';
+    const ev={id:'cal_'+Date.now(),calId:ce.calId,name:ce.name,type,city,date:ce.date,owner:'',status:'active',tasks:generateTasks(type,type==='ambassador'?null:city,ce.date),notes:'',kpi:{inscrits:0,confirmes:0,presents:0,excuses:0,online:0,contratos:0}};
+    db.events.push(ev);
+  });
+  saveDB();renderDashboard();renderEventsList();
+}
+function clearConnection(){cfg={sheetsUrl:'',sheetDirectUrl:'',calName:''};['sheetsUrl','sheetDirectUrl','calName'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.getElementById('connectionStatus').textContent='';try{localStorage.removeItem(SK+'_cfg');}catch(e){}setSync('idle');}
+async function syncToSheets(){if(!cfg.sheetsUrl)return;setSync('busy');try{for(const ev of db.events)await fetch(cfg.sheetsUrl,{method:'POST',body:JSON.stringify({action:'save',event:ev}),headers:{'Content-Type':'application/json'}});setSync('ok');}catch(e){setSync('err');}}
+async function syncFromSheets(){if(!cfg.sheetsUrl)return;setSync('busy');try{const r=await fetch(cfg.sheetsUrl+'?action=getAll');const d=await r.json();if(Array.isArray(d)&&d.length){db.events=d;persist();}setSync('ok');renderEventsList();renderDashboard();}catch(e){setSync('err');}}
+async function syncAll(){await syncFromSheets();}
+async function registerContrat(evId){
+  const ev=db.events.find(e=>e.id===evId);if(!ev)return;
+  ev.kpi.contratos=(ev.kpi.contratos||0)+1;saveDB();
+  if(cfg.sheetsUrl)try{await fetch(cfg.sheetsUrl,{method:'POST',body:JSON.stringify({action:'contrat',eventName:ev.name}),headers:{'Content-Type':'application/json'}});}catch(e){}
+  renderDetail(ev);
+  if(cfg.sheetDirectUrl)window.open(cfg.sheetDirectUrl,'_blank');
+}
+function toggleCityField(){
+  const type=document.getElementById('newEventType').value;
+  document.getElementById('cityFieldRow').style.display=type==='desayuno'?'flex':'none';
+  document.getElementById('noCityFieldRow').style.display=type==='ambassador'?'flex':'none';
+}
+function getOvr(type,id,field){return(db.tplOverrides[type+'_'+id]||{})[field]??null;}
+function setOvr(type,id,field,val){const k=type+'_'+id;if(!db.tplOverrides[k])db.tplOverrides[k]={};db.tplOverrides[k][field]=val;saveDB();}
+function gid(){return'e'+Date.now()+Math.random().toString(36).slice(2,5);}
+function generateTasks(type,city,eventDate){
+  const tpl=TEMPLATES[type];const tasks=[];const base=eventDate?new Date(eventDate):null;
+  tpl.phases.forEach(ph=>ph.items.forEach(t=>{
+    if(t.geo&&city&&t.geo!==city)return;
+    if(t.geo&&!city)return;
+    const od=getOvr(type,t.id,'days');const days=od!==null?parseInt(od):t.days;
+    const task={id:t.id+'_'+gid(),templateId:t.id,text:t.text,kind:t.kind,done:false,decision:'',owner:t.owner||'Partenaire',phase:ph.label,isContrat:t.isContrat||false};
+    if(base){const d=new Date(base);d.setDate(d.getDate()+days);task.dueDate=d.toISOString().slice(0,10);}
+    tasks.push(task);
+  }));
+  return tasks;
+}
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  const map={dashboard:0,events:1,templates:2,kpis:3,guide:4,settings:5};
+  document.querySelectorAll('.nav-btn')[map[name]].classList.add('active');
+  if(name==='dashboard')renderDashboard();
+  if(name==='events')renderEventsList();
+  if(name==='templates')renderTemplates();
+  if(name==='kpis')renderKPIs();
+}
+function renderDashboard(){
+  const ev=db.events;
+  document.getElementById('dashMetrics').innerHTML=`
+    <div class="metric"><div class="metric-label">Total</div><div class="metric-value">${ev.length}</div></div>
+    <div class="metric"><div class="metric-label">En cours</div><div class="metric-value">${ev.filter(e=>e.status!=='done').length}</div></div>
+    <div class="metric"><div class="metric-label">Terminés</div><div class="metric-value">${ev.filter(e=>e.status==='done').length}</div></div>
+    <div class="metric"><div class="metric-label">Ambassador</div><div class="metric-value">${ev.filter(e=>e.type==='ambassador').length}</div></div>`;
+  const up=ev.filter(e=>e.status!=='done').slice(0,5);
+  document.getElementById('dashEvents').innerHTML=up.length?up.map(e=>evCardHTML(e)).join(''):'<div class="empty-state"><i class="ti ti-calendar" style="font-size:28px;display:block;margin-bottom:8px"></i>Aucun événement actif.</div>';
+}
+function evCardHTML(e){
+  const dn=e.tasks.filter(t=>t.done).length,tot=e.tasks.length,pct=tot?Math.round(dn/tot*100):0;
+  const tB=e.type==='ambassador'?'<span class="badge badge-amb">Ambassador</span>':'<span class="badge badge-des">Petit-déjeuner</span>';
+  const cB=e.type==='desayuno'?(e.city==='madrid'?'<span class="badge badge-mad">Madrid</span>':'<span class="badge badge-bcn">Barcelona</span>'):'';
+  const sB=pct===100?'<span class="badge badge-ok">Terminé</span>':pct>0?'<span class="badge badge-prog">En cours</span>':'<span class="badge badge-plan">Planifié</span>';
+  const ds=e.date?new Date(e.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'Sans date';
+  return`<div class="event-card" onclick="openDetail('${e.id}')">
+    <div class="event-header"><span class="event-name">${e.name}</span><div class="inline-flex">${tB}${cB}${sB}</div></div>
+    <div class="event-meta">${ds} · ${e.owner||'—'} · ${dn}/${tot} tâches</div>
+    <div class="progress-bar-wrap"><div class="progress-bar ${pct<30&&tot>0?'warn':''}" style="width:${pct}%"></div></div>
+  </div>`;
+}
+function renderEventsList(){
+  document.getElementById('eventsListView').style.display='block';
+  document.getElementById('createEventView').style.display='none';
+  document.getElementById('eventDetailView').style.display='none';
+  const el=document.getElementById('allEventsList');
+  el.innerHTML=db.events.length?db.events.map(e=>evCardHTML(e)).join(''):'<div class="empty-state"><i class="ti ti-plus" style="font-size:28px;display:block;margin-bottom:8px"></i>Aucun événement. Créez le premier.</div>';
+}
+function showCreateForm(){document.getElementById('eventsListView').style.display='none';document.getElementById('createEventView').style.display='block';document.getElementById('eventDetailView').style.display='none';toggleCityField();}
+function showEventsList(){document.getElementById('eventsListView').style.display='block';document.getElementById('createEventView').style.display='none';document.getElementById('eventDetailView').style.display='none';renderEventsList();}
+function createEvent(){
+  const type=document.getElementById('newEventType').value;
+  const isAmb=type==='ambassador';
+  const name=document.getElementById('newEventName').value.trim();
+  const city=isAmb?null:document.getElementById('newEventCity').value;
+  const date=isAmb?document.getElementById('newEventDate2').value:document.getElementById('newEventDate').value;
+  const owner=isAmb?document.getElementById('newEventOwner2').value.trim():document.getElementById('newEventOwner').value.trim();
+  if(!name){alert('Veuillez saisir un nom.');return;}
+  const ev={id:gid(),name,type,city:city||'',date,owner,status:'active',tasks:generateTasks(type,city,date),notes:'',kpi:{inscrits:0,confirmes:0,presents:0,excuses:0,online:0,contratos:0}};
+  db.events.unshift(ev);saveDB();
+  document.getElementById('newEventName').value='';
+  openDetail(ev.id);
+}
+function openDetail(id){
+  const ev=db.events.find(e=>e.id===id);if(!ev)return;
+  document.getElementById('eventsListView').style.display='none';
+  document.getElementById('createEventView').style.display='none';
+  document.getElementById('eventDetailView').style.display='block';
+  renderDetail(ev);
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-events').classList.add('active');
+  document.querySelectorAll('.nav-btn')[1].classList.add('active');
+}
+function circleBtn(t,evId){
+  const done=t.done;
+  const kindClass=done?'done-'+(t.kind==='auto'?'task':t.kind):'';
+  return`<button class="circle-btn ${kindClass}" onclick="toggleDone('${evId}','${t.id}')" aria-label="${done?'Marquer non fait':'Marquer fait'}"><i class="ti ti-check"></i></button>`;
+}
+function renderDetail(ev){
+  const dn=ev.tasks.filter(t=>t.done).length,tot=ev.tasks.length,pct=tot?Math.round(dn/tot*100):0;
+  const tB=ev.type==='ambassador'?'<span class="badge badge-amb">Ambassador</span>':'<span class="badge badge-des">Petit-déjeuner</span>';
+  const cB=ev.type==='desayuno'?(ev.city==='madrid'?'<span class="badge badge-mad">Madrid</span>':'<span class="badge badge-bcn">Barcelona</span>'):'';
+  const ds=ev.date?new Date(ev.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'Sans date';
+  const phases={};ev.tasks.forEach(t=>{if(!phases[t.phase])phases[t.phase]=[];phases[t.phase].push(t);});
+  const kpi=ev.kpi||{};
+  const kpiBlock=ev.type==='ambassador'?`
+    <div class="card" style="margin-bottom:1rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;flex-wrap:wrap;gap:8px">
+        <span style="font-weight:500;font-size:13px">Données de l'événement</span>
+        <span class="auto-tag"><i class="ti ti-bolt" style="font-size:9px"></i> Inscrits / présents via Forms</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px">
+        <div><div style="font-size:11px;color:var(--text2);margin-bottom:3px">Invités</div><input type="number" min="0" value="${kpi.inscrits||0}" style="padding:5px 8px" onchange="updKPI('${ev.id}','inscrits',this.value)"></div>
+        <div><div style="font-size:11px;color:var(--text2);margin-bottom:3px">Confirmés</div><input type="number" min="0" value="${kpi.confirmes||0}" style="padding:5px 8px" onchange="updKPI('${ev.id}','confirmes',this.value)"></div>
+        <div><div style="font-size:11px;color:var(--text2);margin-bottom:3px">Présents</div><input type="number" min="0" value="${kpi.presents||0}" style="padding:5px 8px" onchange="updKPI('${ev.id}','presents',this.value)"></div>
+        <div><div style="font-size:11px;color:var(--text2);margin-bottom:3px">Excusés</div><input type="number" min="0" value="${kpi.excuses||0}" style="padding:5px 8px" onchange="updKPI('${ev.id}','excuses',this.value)"></div>
+        <div><div style="font-size:11px;color:var(--text2);margin-bottom:3px">Lien demandé</div><input type="number" min="0" value="${kpi.online||0}" style="padding:5px 8px" onchange="updKPI('${ev.id}','online',this.value)"></div>
+        <div><div style="font-size:11px;color:var(--text2);margin-bottom:3px">Contrats</div><div style="display:flex;gap:6px;align-items:center"><span style="font-size:18px;font-weight:600">${kpi.contratos||0}</span><button class="btn btn-primary btn-sm" onclick="registerContrat('${ev.id}')">+ Enregistrer</button></div></div>
+      </div>
+    </div>`:`<div class="card" style="margin-bottom:1rem">
+      <div style="font-weight:500;font-size:13px;margin-bottom:.75rem">Données de l'événement</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px">
+        <div><div style="font-size:11px;color:var(--text2);margin-bottom:3px">Invités</div><input type="number" min="0" value="${kpi.inscrits||0}" style="padding:5px 8px" onchange="updKPI('${ev.id}','inscrits',this.value)"></div>
+        <div><div style="font-size:11px;color:var(--text2);margin-bottom:3px">Présents</div><input type="number" min="0" value="${kpi.presents||0}" style="padding:5px 8px" onchange="updKPI('${ev.id}','presents',this.value)"></div>
+      </div>
+    </div>`;
+  const phasesHTML=Object.entries(phases).map(([ph,tasks])=>`
+    <div style="margin-bottom:.75rem"><div class="phase-label">${ph}</div>
+    ${tasks.map(t=>{
+      const overdue=t.dueDate&&!t.done&&new Date(t.dueDate)<new Date();
+      const dStr=t.dueDate?`<span class="task-date ${overdue?'overdue':''}">${new Date(t.dueDate).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span>`:'';
+      if(t.kind==='auto'){return`<div class="task-row" style="opacity:.8">${circleBtn(t,ev.id)}<span class="task-label ${t.done?'done':''}">${t.text}</span><span class="auto-tag"><i class="ti ti-bolt" style="font-size:9px"></i> Auto</span>${dStr}</div>`;}
+      if(t.kind==='task'||t.kind==='rappel'){
+        const icon=t.kind==='rappel'?`<i class="ti ti-bell" style="font-size:11px;color:var(--amber);margin-right:3px"></i>`:'';
+        const contratBtn=t.isContrat?`<button class="link-btn" onclick="registerContrat('${ev.id}')"><i class="ti ti-external-link" style="font-size:10px"></i> Enregistrer</button>`:'';
+        return`<div class="task-row">${circleBtn(t,ev.id)}<span class="task-label ${t.done?'done':''}">${icon}${t.text}</span>${dStr}${contratBtn}<span class="task-owner">${t.owner||'Partenaire'}</span></div>`;
+      }
+      if(t.kind==='decision'){return`<div class="task-row" style="flex-direction:column;align-items:flex-start">
+        <div style="display:flex;align-items:flex-start;gap:10px;width:100%">${circleBtn(t,ev.id)}<span class="task-label ${t.done?'done':''}">${t.text}</span>${dStr}<span class="task-owner">Équipe</span></div>
+        <div class="decision-field" style="width:calc(100% - 28px)"><input type="text" class="decision-input ${t.decision?'filled':''}" placeholder="Décision prise : …" value="${t.decision||''}" onchange="updDecision('${ev.id}','${t.id}',this.value)" oninput="this.className='decision-input'+(this.value?' filled':'')"></div></div>`;}
+      return'';
+    }).join('')}</div>`).join('');
+  document.getElementById('eventDetailView').innerHTML=`
+    <button class="back-btn" onclick="showEventsList()"><i class="ti ti-arrow-left"></i> Tous les événements</button>
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem">
+      <div><div style="font-size:18px;font-weight:600;margin-bottom:6px">${ev.name}</div><div class="inline-flex">${tB}${cB}<span style="font-size:12px;color:var(--text2)">${ds}</span></div></div>
+      <div style="text-align:right"><div style="font-size:13px;color:var(--text2);margin-bottom:4px">${dn}/${tot} · ${pct}%</div><div class="progress-bar-wrap" style="width:160px"><div class="progress-bar" style="width:${pct}%"></div></div></div>
+    </div>
+    ${kpiBlock}
+    <div class="card" style="margin-bottom:1rem"><div style="font-weight:500;font-size:13px;margin-bottom:.75rem">Checklist</div>${phasesHTML}</div>
+    <div class="card" style="margin-bottom:1rem"><div style="font-weight:500;font-size:13px;margin-bottom:.5rem">Notes</div><textarea class="note-input" placeholder="Notes…" onchange="updNote('${ev.id}',this.value)">${ev.notes||''}</textarea></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${ev.status!=='done'?`<button class="btn btn-primary" onclick="markDone('${ev.id}')"><i class="ti ti-check"></i> Marquer comme terminé</button>`:'<span class="badge badge-ok" style="padding:7px 12px">Terminé</span>'}
+      <button class="btn btn-danger" onclick="delEvent('${ev.id}')"><i class="ti ti-trash"></i> Supprimer</button>
+    </div>`;
+}
+function toggleDone(evId,tId){const ev=db.events.find(e=>e.id===evId);if(!ev)return;const t=ev.tasks.find(t=>t.id===tId);if(t)t.done=!t.done;saveDB();renderDetail(ev);}
+function updDecision(evId,tId,v){const ev=db.events.find(e=>e.id===evId);if(!ev)return;const t=ev.tasks.find(t=>t.id===tId);if(t)t.decision=v;saveDB();}
+function updKPI(evId,k,v){const ev=db.events.find(e=>e.id===evId);if(ev){ev.kpi[k]=parseInt(v)||0;saveDB();}}
+function updNote(evId,v){const ev=db.events.find(e=>e.id===evId);if(ev){ev.notes=v;saveDB();}}
+function markDone(evId){const ev=db.events.find(e=>e.id===evId);if(ev){ev.status='done';ev.tasks.forEach(t=>t.done=true);saveDB();renderDetail(ev);}}
+function delEvent(evId){if(!confirm('Supprimer ?'))return;if(cfg.sheetsUrl)fetch(cfg.sheetsUrl,{method:'POST',body:JSON.stringify({action:'delete',id:evId}),headers:{'Content-Type':'application/json'}});db.events=db.events.filter(e=>e.id!==evId);persist();showEventsList();}
+function switchTplTab(el,id){
+  document.querySelectorAll('#view-templates > .tab-row > .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tpl-amb').style.display=id==='tpl-amb'?'block':'none';
+  document.getElementById('tpl-des').style.display=id==='tpl-des'?'block':'none';
+}
+function switchTplCity(city,el){
+  tplDesCity=city;
+  document.getElementById('tplDesMad').classList.toggle('active',city==='madrid');
+  document.getElementById('tplDesBcn').classList.toggle('active',city==='barcelona');
+  renderTemplates();
+}
+function toggleTplExp(key){tplExp[key]=!tplExp[key];renderTemplates();}
+function renderTemplates(){
+  ['ambassador','desayuno'].forEach(type=>{
+    const city=type==='desayuno'?tplDesCity:null;
+    const tpl=TEMPLATES[type];
+    const el=document.getElementById('tpl-'+(type==='ambassador'?'amb':'des')+'-content');
+    let html='';
+    tpl.phases.forEach((ph,pi)=>{
+      const items=ph.items.filter(t=>type==='ambassador'?!t.geo:(city?(!t.geo||t.geo===city):!t.geo));
+      if(!items.length)return;
+      const phKey=type+'_ph_'+pi;
+      html+=`<div class="tpl-phase"><div class="tpl-phase-header" onclick="toggleTplExp('${phKey}')">
+        <span class="tpl-phase-title">${ph.label}</span>
+        <div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--text2)">${items.length} éléments</span><i class="ti ti-chevron-${tplExp[phKey]?'up':'down'}" style="font-size:14px"></i></div>
+      </div>`;
+      if(tplExp[phKey]){
+        items.forEach(t=>{
+          const od=getOvr(type,t.id,'days');const days=od!==null?od:t.days;
+          const odate=getOvr(type,t.id,'date')||'';
+          const odec=getOvr(type,t.id,'decision')||'';
+          const dayLabel=parseInt(days)===0?'J0':parseInt(days)>0?'J+'+days:'J'+days;
+          const geoTag=t.geo&&type==='desayuno'?`<span class="geo-tag">${t.geo==='madrid'?'Madrid':'Barcelona'}</span>`:'';
+          const autoTag=t.kind==='auto'?`<span class="auto-tag"><i class="ti ti-bolt" style="font-size:9px"></i> Auto</span>`:'';
+          const itemKey=type+'_'+t.id;
+          html+=`<div class="tpl-item"><span class="kind-dot ${t.kind==='auto'?'task':t.kind}"></span><span class="tpl-item-text">${t.text}</span>${geoTag}${autoTag}<button class="tpl-pill" onclick="toggleTplExp('${itemKey}')">${odate||dayLabel}</button></div>`;
+          if(tplExp[itemKey]){
+            html+=`<div class="tpl-expanded"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:${t.kind==='decision'?'8px':'0'}">
+              <span style="font-size:12px;color:var(--text2)">J</span>
+              <input class="tpl-j-input" type="number" value="${days}" onchange="setOvr('${type}','${t.id}','days',this.value);renderTemplates()">
+              <span style="font-size:12px;color:var(--text2)">ou date fixe</span>
+              <input class="tpl-date-input" type="date" value="${odate}" onchange="setOvr('${type}','${t.id}','date',this.value);renderTemplates()">
+            </div>${t.kind==='decision'?`<input class="decision-input ${odec?'filled':''}" type="text" placeholder="Décision prise : …" value="${odec}" onchange="setOvr('${type}','${t.id}','decision',this.value)" oninput="this.className='decision-input'+(this.value?' filled':'')">`:''}</div>`;
+          }
+        });
+      }
+      html+='</div>';
+    });
+    el.innerHTML=html;
+  });
+}
+function renderKPIs(){
+  const evs=db.events.filter(e=>e.kpi);
+  const tI=evs.reduce((s,e)=>s+(e.kpi.inscrits||0),0);
+  const tP=evs.reduce((s,e)=>s+(e.kpi.presents||0),0);
+  const tK=evs.filter(e=>e.type==='ambassador').reduce((s,e)=>s+(e.kpi.contratos||0),0);
+  const aP=tI?Math.round(tP/tI*100):0,cP=tP?Math.round(tK/tP*100):0;
+  document.getElementById('kpiGrid').innerHTML=`
+    <div class="kpi-card"><div class="kpi-label">Total invités</div><div class="kpi-big">${tI}</div><div class="kpi-sub">tous les événements</div></div>
+    <div class="kpi-card"><div class="kpi-label">Total présents</div><div class="kpi-big">${tP}</div><div class="kpi-sub">tous les événements</div></div>
+    <div class="kpi-card"><div class="kpi-label">Taux de présence</div><div class="kpi-big">${aP}%</div><div class="kpi-sub">invités → présents</div></div>
+    <div class="kpi-card"><div class="kpi-label">Contrats Ambassador</div><div class="kpi-big">${tK}</div><div class="kpi-sub">post-événement</div></div>
+    <div class="kpi-card"><div class="kpi-label">Taux de conversion</div><div class="kpi-big">${cP}%</div><div class="kpi-sub">présents → contrats</div></div>`;
+  const attEl=document.getElementById('kpiAttendance');
+  if(!evs.length){attEl.innerHTML='<div style="font-size:13px;color:var(--text2)">Aucune donnée pour l\'instant.</div>';return;}
+  attEl.innerHTML=evs.map(e=>{const p=e.kpi.inscrits?Math.round((e.kpi.presents||0)/e.kpi.inscrits*100):0;return`<div class="kpi-bar-row"><span class="kpi-bar-label">${e.name}</span><div class="kpi-bar-outer"><div class="kpi-bar-inner" style="width:${p}%"></div></div><span class="kpi-bar-pct">${p}%</span></div>`;}).join('');
+  const ce=document.getElementById('kpiConversion');
+  const am=evs.filter(e=>e.type==='ambassador');
+  if(!am.length){ce.innerHTML='<div style="font-size:13px;color:var(--text2)">Aucun événement Ambassador avec données.</div>';return;}
+  ce.innerHTML=am.map(e=>{const p=e.kpi.presents?Math.round((e.kpi.contratos||0)/e.kpi.presents*100):0;return`<div class="kpi-bar-row"><span class="kpi-bar-label">${e.name}</span><div class="kpi-bar-outer"><div class="kpi-bar-inner" style="background:#7F77DD;width:${p}%"></div></div><span class="kpi-bar-pct">${p}%</span></div>`;}).join('');
+}
+load();renderDashboard();renderTemplates();
+</script>
+</body>
+</html>
